@@ -41,7 +41,7 @@ internal class BarView(BayRenderController bayRC) : IRenderedStripItem
             return;
         }
 
-        if (Keyboard.GetKeyStates(KeybindManager.ActiveKeybinds[KeybindManager.KEYBINDS.MODIFIER1]) == KeyStates.Down)
+        if (MainFormController.ControlHeld)
         {
             _bayRenderController.Bay.BayManager.DropStripBelow(Item);
             return;
