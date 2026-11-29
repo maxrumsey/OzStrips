@@ -987,6 +987,33 @@ public class MainFormController : IDisposable, IStripsWindow
         bm.Show(_mainForm);
     }
 
+    /// <summary>
+    /// Generate an auth token, and if successful, open the CDM site in a browser with the token.
+    /// </summary>
+    /// <param name="sender">Sender.</param>
+    /// <param name="e">Eventargs.</param>
+    public async void LoginToCDM(object sender, EventArgs e)
+    {
+        try
+        {
+            var token = await _socketConn.RequestAuthenticationToken();
+
+            if (string.IsNullOrEmpty(token))
+            {
+                Util.ShowErrorBox("Failed to authenticate with the server. Please try again later.");
+            }
+            else
+            {
+                var authUri = new Uri(new Uri(OzStripsConfig.cdmsite), "../auth/" + Uri.EscapeDataString(token));
+                System.Diagnostics.Process.Start(authUri.ToString());
+            }
+        }
+        catch (Exception ex)
+        {
+            Util.LogError(ex);
+        }
+    }
+
     private void SaveAmendedAtis(object sender, ModalReturnArgs e)
     {
         var control = ((BaseModal)sender).Child as DebugSetATIS;

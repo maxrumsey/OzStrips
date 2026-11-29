@@ -72,6 +72,7 @@ namespace MaxRumsey.OzStripsPlugin.GUI
             this.helpToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.gitHubToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.documentationToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.discordServerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.changelogToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.aboutToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator2 = new System.Windows.Forms.ToolStripSeparator();
@@ -84,7 +85,7 @@ namespace MaxRumsey.OzStripsPlugin.GUI
             this.autoFillUnavailableToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.tt_metar = new System.Windows.Forms.ToolTip(this.components);
             this.tt_clients = new System.Windows.Forms.ToolTip(this.components);
-            this.discordServerToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.loginToCDMToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.pl_controlbar.SuspendLayout();
             this.pl_atis.SuspendLayout();
             this.pl_ad.SuspendLayout();
@@ -449,6 +450,7 @@ namespace MaxRumsey.OzStripsPlugin.GUI
             // helpToolStripMenuItem
             // 
             this.helpToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.loginToCDMToolStripMenuItem,
             this.gitHubToolStripMenuItem,
             this.documentationToolStripMenuItem,
             this.discordServerToolStripMenuItem,
@@ -475,6 +477,13 @@ namespace MaxRumsey.OzStripsPlugin.GUI
             this.documentationToolStripMenuItem.Size = new System.Drawing.Size(188, 22);
             this.documentationToolStripMenuItem.Text = "Documentation";
             this.documentationToolStripMenuItem.Click += new System.EventHandler(this.DocumentationToolStripMenuItem_Click);
+            // 
+            // discordServerToolStripMenuItem
+            // 
+            this.discordServerToolStripMenuItem.Name = "discordServerToolStripMenuItem";
+            this.discordServerToolStripMenuItem.Size = new System.Drawing.Size(188, 22);
+            this.discordServerToolStripMenuItem.Text = "Discord Server";
+            this.discordServerToolStripMenuItem.Click += new System.EventHandler(this.OpenDiscordLink);
             // 
             // changelogToolStripMenuItem
             // 
@@ -556,12 +565,11 @@ namespace MaxRumsey.OzStripsPlugin.GUI
             // 
             this.tt_clients.ToolTipTitle = "Online Clients";
             // 
-            // discordServerToolStripMenuItem
+            // loginToCDMToolStripMenuItem
             // 
-            this.discordServerToolStripMenuItem.Name = "discordServerToolStripMenuItem";
-            this.discordServerToolStripMenuItem.Size = new System.Drawing.Size(188, 22);
-            this.discordServerToolStripMenuItem.Text = "Discord Server";
-            this.discordServerToolStripMenuItem.Click += new System.EventHandler(this.OpenDiscordLink);
+            this.loginToCDMToolStripMenuItem.Name = "loginToCDMToolStripMenuItem";
+            this.loginToCDMToolStripMenuItem.Size = new System.Drawing.Size(188, 22);
+            this.loginToCDMToolStripMenuItem.Text = "Login To CDM";
             // 
             // MainForm
             // 
@@ -641,5 +649,6 @@ namespace MaxRumsey.OzStripsPlugin.GUI
         private Button bt_release;
         private ToolStripMenuItem tt_maps;
         private ToolStripMenuItem discordServerToolStripMenuItem;
+        private ToolStripMenuItem loginToCDMToolStripMenuItem;
     }
 }

@@ -524,6 +524,20 @@ public sealed class SocketConn : IAsyncDisposable
     }
 
     /// <summary>
+    /// Requests an authenticaiton token from the server.
+    /// </summary>
+    /// <returns>Token or string.Empty if it failed.</returns>
+    public async Task<string> RequestAuthenticationToken()
+    {
+        if (CanSendDTO)
+        {
+            return await _connection.InvokeAsync<string>("Authenticate");
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>
     /// Sends coordinator bay activity status to the server.
     /// </summary>
     /// <param name="status">Circuit enabled.</param>
@@ -585,6 +599,7 @@ public sealed class SocketConn : IAsyncDisposable
                     AIT = AIT,
                     Callsign = Network.Me.Callsign,
                     TraceID = Activity.Current?.Id ?? string.Empty,
+                    VatsimID = Network.ControllerId,
                 };
 
                 LogMessageContent("SubscribeToAerodrome", connmetadata, false);

@@ -345,6 +345,7 @@ public partial class MainForm : Form, IStripsWindow
         Move += _mainFormController.MainForm_Move;
         overrideATISToolStripMenuItem.Click += _mainFormController.OverrideATISClick;
         tt_pdcsound.Click += _mainFormController.PDCSoundToggle;
+        loginToCDMToolStripMenuItem.Click += _mainFormController.LoginToCDM;
     }
 
     private void OpenDiscordLink(object sender, EventArgs e)
