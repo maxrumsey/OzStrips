@@ -10,7 +10,7 @@ namespace MaxRumsey.OzStripsPlugin.GUI.Controls;
 public partial class CDMAircraftControl : UserControl
 {
     private readonly string _adCode;
-    private readonly string _callsign;
+    private readonly Guid _aircraftId;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CDMAircraftControl"/> class.
@@ -22,7 +22,10 @@ public partial class CDMAircraftControl : UserControl
         InitializeComponent();
 
         _adCode = adCode;
-        _callsign = cdmDTO.Aircraft!.Key.Callsign;
+        _aircraftId = cdmDTO.Aircraft!.ID;
+
+        // Without an ID there is no aircraft page to link to.
+        bt_web.Enabled = _aircraftId != Guid.Empty;
 
         var slotPTOT = cdmDTO.Slot?.PTOT;
 
@@ -63,6 +66,6 @@ public partial class CDMAircraftControl : UserControl
 
     private void OpenWebDash(object sender, EventArgs e)
     {
-        System.Diagnostics.Process.Start($"{OzStripsConfig.cdmsite}{_adCode}/{_callsign}");
+        System.Diagnostics.Process.Start($"{OzStripsConfig.cdmsite}{_adCode}/{_aircraftId}");
     }
 }
