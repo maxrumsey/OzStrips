@@ -383,7 +383,7 @@ public sealed class Strip : IDisposable
                     return string.Empty;
                 }
 
-                if (CDMResult.TSAT == DateTimeOffset.MaxValue)
+                if (Util.IsUnsetTime(CDMResult.TSAT))
                 {
                     return "****";
                 }

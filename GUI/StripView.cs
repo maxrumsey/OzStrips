@@ -280,6 +280,20 @@ internal class StripView(Strip strip, BayRenderController bayRC) : IRenderedStri
                     }
 
                     break;
+                case StripElements.HoverActions.GROUND_STOP:
+                    var cdmResult = _strip.CDMResult;
+                    if (_bayRenderController.HoveredItem != StripElements.HoverActions.GROUND_STOP &&
+                        cdmResult?.AffectedByGroundStop == true &&
+                        cdmResult.Aircraft?.State != CDMState.PUSHED)
+                    {
+                        _bayRenderController.HoveredItem = StripElements.HoverActions.GROUND_STOP;
+                        var text = Util.IsUnsetTime(cdmResult.TSAT) ?
+                            "Delayed by ground stop indefinitely." :
+                            $"Delayed by ground stop until {cdmResult.TSAT.ToUniversalTime().ToString("HHmm", CultureInfo.InvariantCulture)}Z.";
+                        _bayRenderController.ToolTip.Show(text, _bayRenderController.SkControl, e);
+                    }
+
+                    break;
             }
         }
 

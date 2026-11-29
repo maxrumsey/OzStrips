@@ -82,6 +82,7 @@ public static class StripElements
         RFL_WARNING,
         SSR_WARNING,
         SID_TRIGGER,
+        GROUND_STOP,
     }
 }
 #pragma warning restore SA1600 // Elements should be documented

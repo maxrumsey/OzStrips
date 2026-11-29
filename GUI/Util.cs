@@ -18,6 +18,18 @@ public static class Util
     private static ILogger? _logger;
 
     /// <summary>
+    /// Determines whether a time is a "no time" sentinel (DateTime/DateTimeOffset.MaxValue).
+    /// Checks the year rather than exact equality, because a MaxValue that has been
+    /// interpreted as local time arrives shifted by the UTC offset (e.g. 9999-12-31 12:59Z in AEDT).
+    /// </summary>
+    /// <param name="time">Time to check.</param>
+    /// <returns>Whether the time is unset.</returns>
+    public static bool IsUnsetTime(DateTimeOffset time)
+    {
+        return time.UtcDateTime.Year >= DateTimeOffset.MaxValue.Year;
+    }
+
+    /// <summary>
     /// Creates an error box with a specified message.
     /// </summary>
     /// <param name="message">Message to display.</param>

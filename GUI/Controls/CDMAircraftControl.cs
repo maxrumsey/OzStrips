@@ -28,7 +28,7 @@ public partial class CDMAircraftControl : UserControl
 
         var slotText = "##:##Z";
 
-        if (slotPTOT is not null && slotPTOT != DateTime.MaxValue)
+        if (slotPTOT is not null && !Util.IsUnsetTime(slotPTOT.Value))
         {
             slotText = GetUserFriendlyDateTime(slotPTOT.Value);
         }
@@ -51,7 +51,7 @@ public partial class CDMAircraftControl : UserControl
 
     private static string GetUserFriendlyDateTime(DateTimeOffset time)
     {
-        if (time != DateTime.MaxValue)
+        if (!Util.IsUnsetTime(time))
         {
             return time.ToUniversalTime().ToString("HH:mmZ", System.Globalization.CultureInfo.InvariantCulture);
         }
