@@ -1,4 +1,19 @@
 # Changelog
+## v0.9.4
+### Features
+- Added ground stop support, with a tooltip on strips delayed by a ground stop.
+- Times for aircraft delayed indefinitely by a ground stop are now displayed differently.
+- Added an Authenticate button.
+### Misc Changes
+- Strips are now coordinated when moved to Taxi or later, and deactivated when moved back before Taxi.
+- TSAT and CTOT can now be set to the maximum value.
+- Increased GLOP and remark maximum length to 15 characters.
+- Dropdowns now resize to fit their contents.
+- CDM aircraft web button now opens the correct CDM site page.
+### Bugfixes
+- Fixed Ctrl-clicking a bar sometimes deselecting the strip instead of moving it.
+- Fixed departure frequency not syncing correctly.
+- Fixed routes not deserialising properly on the client.
 ## v0.9.3
 ### Bugfixes
 - Fixed issue with CDM strips keep-alive.
