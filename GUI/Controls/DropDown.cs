@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
-using System.Windows.Media;
 using MaxRumsey.OzStripsPlugin.GUI.DTO.XML;
 using vatsys;
 
@@ -32,7 +31,8 @@ public partial class DropDown : BaseForm
 
         PerformLayout();
         var x = 100;
-        var textbox_x = (items.Max(x => x.MaxLen) * 8) + 10;
+        var maxLen = items.Length == 0 ? 0 : items.Max(item => item.MaxLen);
+        var textbox_x = (maxLen * 8) + 10;
 
         if (textbox_x > x)
         {

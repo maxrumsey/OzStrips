@@ -22,7 +22,8 @@ public partial class CDMAircraftControl : UserControl
         InitializeComponent();
 
         _adCode = adCode;
-        _aircraftId = cdmDTO.Aircraft!.ID;
+        var aircraft = cdmDTO.Aircraft ?? throw new ArgumentException("CDM result has no aircraft.", nameof(cdmDTO));
+        _aircraftId = aircraft.ID;
 
         // Without an ID there is no aircraft page to link to.
         bt_web.Enabled = _aircraftId != Guid.Empty;
@@ -36,19 +37,19 @@ public partial class CDMAircraftControl : UserControl
             slotText = GetUserFriendlyDateTime(slotPTOT.Value);
         }
 
-        lb_acid.Text += cdmDTO.Aircraft.Key.Callsign;
+        lb_acid.Text += aircraft.Key.Callsign;
 
         lb_items.Items.Add($"CTOT: {GetUserFriendlyDateTime(cdmDTO.CTOT)}");
         lb_items.Items.Add($"TSAT: {GetUserFriendlyDateTime(cdmDTO.TSAT)}");
         lb_items.Items.Add("------------");
 
-        lb_items.Items.Add($"TOBT: {GetUserFriendlyDateTime(cdmDTO.Aircraft.TOBT)}");
-        lb_items.Items.Add($"AOBT: {GetUserFriendlyDateTime(cdmDTO.Aircraft.AOBT)}");
-        lb_items.Items.Add($"ATOT: {GetUserFriendlyDateTime(cdmDTO.Aircraft.ATOT)}");
+        lb_items.Items.Add($"TOBT: {GetUserFriendlyDateTime(aircraft.TOBT)}");
+        lb_items.Items.Add($"AOBT: {GetUserFriendlyDateTime(aircraft.AOBT)}");
+        lb_items.Items.Add($"ATOT: {GetUserFriendlyDateTime(aircraft.ATOT)}");
         lb_items.Items.Add($"SLOT EOBT: {slotText}");
         lb_items.Items.Add("------------");
-        lb_items.Items.Add($"State: {cdmDTO.Aircraft.State.ToString()}");
-        lb_items.Items.Add($"Current Priority: {cdmDTO.Aircraft.SlotType.ToString()}");
+        lb_items.Items.Add($"State: {aircraft.State.ToString()}");
+        lb_items.Items.Add($"Current Priority: {aircraft.SlotType.ToString()}");
         lb_items.Items.Add($"Projected Final Priority: {cdmDTO.FinalSlotType.ToString()}");
     }
 
