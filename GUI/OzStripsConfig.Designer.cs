@@ -98,7 +98,7 @@ namespace MaxRumsey.OzStripsPlugin.GUI {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to 0.9.3.
+        ///   Looks up a localized string similar to 0.9.4.0.
         /// </summary>
         public static string version {
             get {
