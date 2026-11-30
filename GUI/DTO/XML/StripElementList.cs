@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection;
 using System.Xml.Serialization;
 using MaxRumsey.OzStripsPlugin.GUI.DTO.XML;
 
@@ -47,7 +46,7 @@ public class StripElementList
 
     internal static void Load()
     {
-        var path = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + @"\Strip.xml");
+        var path = Path.Combine(Util.PluginDirectory, "Strip.xml");
 
         var altPath = Path.Combine(AerodromeSettings.GetPluginsDirectory(), "Configs", "Strip.xml");
 

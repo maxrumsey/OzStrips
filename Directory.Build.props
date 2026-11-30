@@ -21,4 +21,18 @@
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)stylecop.json" Link="stylecop.json" />
   </ItemGroup>
 
+  <!--
+    Stamp every OzStrips assembly with the plugin version from OzStripsConfig.resx. The plugin updater can only
+    hot-swap assemblies whose AssemblyVersion changed (.NET would otherwise hand back the already-loaded copy).
+  -->
+  <Target Name="OzStripsSetAssemblyVersion" BeforeTargets="GetAssemblyVersion;GenerateAssemblyInfo">
+    <XmlPeek XmlInputPath="$(MSBuildThisFileDirectory)GUI\OzStripsConfig.resx" Query="/root/data[@name='version']/value/text()">
+      <Output TaskParameter="Result" PropertyName="OzStripsVersion" />
+    </XmlPeek>
+    <PropertyGroup Condition="'$(OzStripsVersion)' != ''">
+      <AssemblyVersion>$(OzStripsVersion)</AssemblyVersion>
+      <FileVersion>$(OzStripsVersion)</FileVersion>
+    </PropertyGroup>
+  </Target>
+
 </Project>

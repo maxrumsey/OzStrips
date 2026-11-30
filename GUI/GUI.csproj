@@ -14,6 +14,11 @@
         <PlatformTarget>x86</PlatformTarget>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+        <!--
+          Not strong-named: vatSys.exe is unsigned, and .NET Framework refuses to load an unsigned assembly from a
+          signed one (0x80131044, "A strongly-named assembly is required"), which breaks MEF loading the plugin.
+        -->
+        <SignAssembly>false</SignAssembly>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)|$(Platform)'=='Release|net472|AnyCPU'">
       <Optimize>False</Optimize>
@@ -40,8 +45,8 @@
         <PackageReference Include="IndexRange" Version="1.1.1" />
         <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.0" />
         <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-        <PackageReference Include="OpenTelemetry" Version="1.19.0" />
-        <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.19.0" />
+        <PackageReference Include="OpenTelemetry" Version="1.20.1" />
+        <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.20.1" />
         <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.19.0" />
         <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.19.0" />
         <PackageReference Include="SkiaSharp" Version="3.0.0-preview.4.1" />
@@ -95,6 +100,9 @@
     <ProjectReference Include="..\GUI.Shared\GUI.Shared.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Reference Include="MaxRumsey.PluginUpdater">
+      <HintPath>..\lib\MaxRumsey.PluginUpdater\MaxRumsey.PluginUpdater.dll</HintPath>
+    </Reference>
     <Reference Include="System.Net.Http" />
     <Reference Include="$(VatSysDir)\bin\vatSys.exe ">
       <Private>False</Private>
@@ -130,6 +138,34 @@
       </None>
       <None Update="Strip.xml">
         <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-      </None> 
+      </None>
     </ItemGroup>
+
+    <!--
+      Update signing. Opt-in with -p:SignUpdate=true: hashes every file in $(OutDir) into a manifest.json signed with
+      $(OzStripsSigningKey) (manifest.sig), which PluginUpdateService verifies before installing an update.
+      Never sign the default OutDir (the live plugin folder): it holds *.old files and other leftovers.
+      Example: MSBuild GUI/GUI.csproj -t:build -p:SignUpdate=true -p:OutDir=%USERPROFILE%\Desktop\ozstripstest\
+    -->
+    <PropertyGroup>
+      <OzStripsSigningKey Condition="'$(OzStripsSigningKey)' == ''">$(MSBuildThisFileDirectory)..\keys\private.pem</OzStripsSigningKey>
+      <OzStripsSignTool>$(MSBuildThisFileDirectory)..\lib\MaxRumsey.PluginUpdater\tool\plugin-sign.dll</OzStripsSignTool>
+    </PropertyGroup>
+
+    <Target Name="OzStripsSignRelease" AfterTargets="Build" DependsOnTargets="OzStripsSetAssemblyVersion"
+            Condition="'$(SignUpdate)' == 'true' And '$(TargetFramework)' != ''">
+      <Error Condition="!Exists('$(OzStripsSigningKey)')" Text="SignUpdate=true but the signing key '$(OzStripsSigningKey)' does not exist. Generate one with: plugin-sign keygen --out keys" />
+      <Error Condition="'$(OzStripsVersion)' == ''" Text="Could not read the plugin version from OzStripsConfig.resx." />
+
+      <!-- Manifest version (monotonic, for anti-rollback): Major*10^9 + Minor*10^6 + Build*10^3 + Revision. -->
+      <PropertyGroup>
+        <_OzSignMajor>$([System.Version]::Parse('$(OzStripsVersion)').Major)</_OzSignMajor>
+        <_OzSignMinor>$([System.Version]::Parse('$(OzStripsVersion)').Minor)</_OzSignMinor>
+        <_OzSignBuild>$([System.Math]::Max(0, $([System.Version]::Parse('$(OzStripsVersion)').Build)))</_OzSignBuild>
+        <_OzSignRevision>$([System.Math]::Max(0, $([System.Version]::Parse('$(OzStripsVersion)').Revision)))</_OzSignRevision>
+        <OzStripsManifestVersion>$([MSBuild]::Add($([MSBuild]::Add($([MSBuild]::Multiply($(_OzSignMajor), 1000000000)), $([MSBuild]::Multiply($(_OzSignMinor), 1000000)))), $([MSBuild]::Add($([MSBuild]::Multiply($(_OzSignBuild), 1000)), $(_OzSignRevision)))))</OzStripsManifestVersion>
+      </PropertyGroup>
+
+      <Exec Command="dotnet &quot;$(OzStripsSignTool)&quot; sign &quot;$(OutDir.TrimEnd('\'))&quot; --name OzStrips --version $(OzStripsManifestVersion) --key &quot;$(OzStripsSigningKey)&quot;" />
+    </Target>
 </Project>

@@ -398,3 +398,5 @@ FodyWeavers.xsd
 *.sln.iml
 
 site/*
+# Update signing keys (never commit the private key)
+/keys/

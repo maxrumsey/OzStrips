@@ -165,7 +165,7 @@ public class AerodromeSettings
     /// <exception cref="Exception">Loading error.</exception>
     public static AerodromeSettings? Load()
     {
-        var path = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + @"\AerodromeSettings.xml");
+        var path = Path.Combine(Util.PluginDirectory, "AerodromeSettings.xml");
         var baseSettings = Deserialize(path);
 
         var overwrite = Deserialize(GetADSettingsPath());

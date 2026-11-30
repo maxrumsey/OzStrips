@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
+using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using MaxRumsey.PluginUpdater;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using vatsys;
@@ -16,6 +19,14 @@ namespace MaxRumsey.OzStripsPlugin.GUI;
 public static class Util
 {
     private static ILogger? _logger;
+    private static string? _pluginDirectory;
+
+    /// <summary>
+    /// Gets the directory OzStrips is installed in, where its bundled files (Strip.xml, AerodromeSettings.xml, ...) live.
+    /// Use this instead of <c>Assembly.Location</c>: after a hot-swap, the plugin updater loads GUI.dll from a private
+    /// copy outside the plugin folder, so <c>Location</c> no longer points here.
+    /// </summary>
+    internal static string PluginDirectory => _pluginDirectory ??= FindPluginDirectory();
 
     /// <summary>
     /// Determines whether a time is a "no time" sentinel (DateTime/DateTimeOffset.MaxValue).
@@ -65,6 +76,23 @@ public static class Util
     {
         return MessageBox.Show(Form.ActiveForm, message, "OzStrips", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
     }
+
+    private static string FindPluginDirectory()
+    {
+        try
+        {
+            return Path.GetDirectoryName(GetInstalledLocation());
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or FileLoadException)
+        {
+            // MaxRumsey.PluginUpdater.dll is missing: nothing can have been hot-swapped, so Location is right.
+            return Path.GetDirectoryName(typeof(Util).Assembly.Location);
+        }
+    }
+
+    // Separate and not inlined, so a missing updater DLL fails here and is caught by the caller.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static string GetInstalledLocation() => Updater.GetInstalledLocation(typeof(Util).Assembly);
 
     /// <summary>
     /// Creates an env var for ozstrips DLLs and returns the path.
