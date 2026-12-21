@@ -5,6 +5,7 @@ using System.Diagnostics.Metrics;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Timers;
 using System.Windows.Forms;
@@ -28,8 +29,6 @@ public sealed class OzStrips : IPlugin, IDisposable, ILabelPlugin
     private static readonly HttpClient _httpClient = new();
     private static readonly Version _version = new(OzStripsConfig.version);
     private readonly CustomToolStripMenuItem _ozStripsOpener;
-    private readonly CustomToolStripMenuItem _pdcWatcher;
-    private readonly PluginUpdateService? _updateService;
     private readonly AerodromeManager _aerodromeManager;
     private MainForm? _gui;
 
@@ -67,7 +66,7 @@ public sealed class OzStrips : IPlugin, IDisposable, ILabelPlugin
 
         Network.Connected += Connected;
         Network.Disconnected += Disconnected;
-        _ozStripsOpener = new(CustomToolStripMenuItemWindowType.Main, CustomToolStripMenuItemCategory.Windows, new ToolStripMenuItem("OzStripsv0950!"));
+        _ozStripsOpener = new(CustomToolStripMenuItemWindowType.Main, CustomToolStripMenuItemCategory.Windows, new ToolStripMenuItem("OzStrips"));
         _ozStripsOpener.Item.Click += OpenGUI;
         MMI.AddCustomMenuItem(_ozStripsOpener);
         MMI.SelectedTrackChanged += SelectedAirTrackChanged;
@@ -76,28 +75,36 @@ public sealed class OzStrips : IPlugin, IDisposable, ILabelPlugin
 
         _loaded.Add(1);
 
-        AppDomain.CurrentDomain.ProcessExit += ProcessExit;
+        AppDomain.CurrentDomain.ProcessExit += (s, e) => Telemetry.Shutdown();
 
         // Catch the crash path too — otherwise a fault-exit app never flushes
-        AppDomain.CurrentDomain.UnhandledException += UnhandledException;
+        AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+        {
+            var logger = Telemetry.LoggerFactory.CreateLogger("UnhandledException");
+            logger.LogError(e.ExceptionObject as Exception, "Unhandled UI thread exception");
+
+            if (e.IsTerminating)
+            {
+                Telemetry.Shutdown();
+            }
+        };
 
         _aerodromeManager.Initialize();
 
         _ = CheckVersion();
 
-        _pdcWatcher = new CustomToolStripMenuItem(CustomToolStripMenuItemWindowType.Main, CustomToolStripMenuItemCategory.Tools, new ToolStripMenuItem("Pending PDCs"));
-        _pdcWatcher.Item.Click += OpenPDCWatcher;
-        MMI.AddCustomMenuItem(_pdcWatcher);
+        var pdcWatcher = new CustomToolStripMenuItem(CustomToolStripMenuItemWindowType.Main, CustomToolStripMenuItemCategory.Tools, new ToolStripMenuItem("Pending PDCs"));
 
-        try
+        pdcWatcher.Item.Click += (s, e) =>
         {
-            _updateService = new PluginUpdateService(this, _version, _logger);
-            _updateService.Start();
-        }
-        catch (Exception ex)
-        {
-            Util.LogError(ex);
-        }
+            MMI.InvokeOnGUI(() =>
+            {
+                var pdcForm = new PDCWatcher();
+                pdcForm.Show(Application.OpenForms["MainForm"]);
+            });
+        };
+
+        MMI.AddCustomMenuItem(pdcWatcher);
     }
 
     /// <summary>
@@ -129,66 +136,11 @@ public sealed class OzStrips : IPlugin, IDisposable, ILabelPlugin
     {
     }
 
-    /// <summary>
-    /// Stops the plugin: closes the window and its server connection, and unhooks everything registered with vatSys.
-    /// The plugin updater calls this before a hot-swap, so the replacement instance starts from a clean slate.
-    /// </summary>
+    /// <inheritdoc/>
     public void Dispose()
     {
-        _updateService?.Dispose();
-
-        Network.Connected -= Connected;
-        Network.Disconnected -= Disconnected;
-        Network.OnlinePilotsChanged -= Network_OnlinePilotsChanged;
-        MMI.SelectedTrackChanged -= SelectedAirTrackChanged;
-        MMI.SelectedGroundTrackChanged -= SelectedGroundTrackChanged;
-        _aerodromeManager.OpenGUI -= OpenGUI;
-
-        _ozStripsOpener.Item.Click -= OpenGUI;
-        _pdcWatcher.Item.Click -= OpenPDCWatcher;
-        MMI.RemoveCustomMenuItem(_ozStripsOpener);
-        MMI.RemoveCustomMenuItem(_pdcWatcher);
-
-        if (_connectionTimer is not null)
-        {
-            _connectionTimer.Elapsed -= HandleConnected;
-            _connectionTimer.Dispose();
-        }
-
         _httpClient.Dispose();
-
-        if (_gui?.IsDisposed == false)
-        {
-            _gui.Close();
-        }
-
         _gui?.Dispose();
-
-        AppDomain.CurrentDomain.ProcessExit -= ProcessExit;
-        AppDomain.CurrentDomain.UnhandledException -= UnhandledException;
-        Telemetry.Shutdown();
-    }
-
-    private static void ProcessExit(object sender, EventArgs e) => Telemetry.Shutdown();
-
-    private static void UnhandledException(object sender, UnhandledExceptionEventArgs e)
-    {
-        var logger = Telemetry.LoggerFactory.CreateLogger("UnhandledException");
-        logger.LogError(e.ExceptionObject as Exception, "Unhandled UI thread exception");
-
-        if (e.IsTerminating)
-        {
-            Telemetry.Shutdown();
-        }
-    }
-
-    private static void OpenPDCWatcher(object sender, EventArgs e)
-    {
-        MMI.InvokeOnGUI(() =>
-        {
-            var pdcForm = new PDCWatcher();
-            pdcForm.Show(Application.OpenForms["MainForm"]);
-        });
     }
 
     /// <summary>
@@ -237,7 +189,7 @@ public sealed class OzStrips : IPlugin, IDisposable, ILabelPlugin
     private static void SetAndCreateEnvVar()
     {
         var appdata_path = Util.SetAndReturnDLLVar();
-        var assembly_folder = Util.PluginDirectory;
+        var assembly_folder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
         Directory.CreateDirectory(appdata_path);
         try
         {
